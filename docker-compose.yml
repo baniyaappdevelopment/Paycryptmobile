@@ -1,0 +1,16 @@
+services:
+  api:
+    build: ./services/api
+    command: npm run start
+    ports:
+      - "4500:4500"
+    env_file:
+      - ./services/api/.env
+
+  admin:
+    build: ./apps/admin
+    command: npm run start
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./apps/admin/.env.local

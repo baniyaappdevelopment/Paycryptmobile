@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  paycrypt-api:
+    build: .
+    ports:
+      - "4500:4500"
+    environment:
+      - NODE_ENV=production
+      - PORT=4500
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE=${SUPABASE_SERVICE_ROLE}
+      - ADMIN_TOKEN=${ADMIN_TOKEN}
+      - TRUST_WALLET_ADDRESS=${TRUST_WALLET_ADDRESS}
+      - TRUST_WALLET_SEND_LINK=${TRUST_WALLET_SEND_LINK}
+      - CHAINSCAN_API_URL=${CHAINSCAN_API_URL}
+      - CHAINSCAN_API_KEY=${CHAINSCAN_API_KEY}
+      - CHAINSCAN_NETWORK=${CHAINSCAN_NETWORK}
+      - CHAIN_TOKEN_SYMBOL=${CHAIN_TOKEN_SYMBOL}
+      - TRONSCAN_API_URL=${TRONSCAN_API_URL}
+      - TRON_USDT_CONTRACT=${TRON_USDT_CONTRACT}
+      - RECEIPTS_BUCKET=${RECEIPTS_BUCKET}
+      - ONESIGNAL_APP_ID=${ONESIGNAL_APP_ID}
+      - ONESIGNAL_REST_API_KEY=${ONESIGNAL_REST_API_KEY}
+      - ADMIN_URL=${ADMIN_URL}
+    restart: unless-stopped
+    networks:
+      - paycrypt-network
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - paycrypt-api
+    restart: unless-stopped
+    networks:
+      - paycrypt-network
+
+networks:
+  paycrypt-network:
+    driver: bridge
+
+volumes:
+  ssl:
